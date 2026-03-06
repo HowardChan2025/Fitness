@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>健身助手小程序 - 功能清单与UI设计文档</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .phone-frame {
+            width: 375px;
+            height: 812px;
+            border: 12px solid #1a1a1a;
+            border-radius: 40px;
+            overflow: hidden;
+            position: relative;
+            background: #f5f5f5;
+        }
+        .phone-notch {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 30px;
+            background: #1a1a1a;
+            border-radius: 0 0 20px 20px;
+            z-index: 100;
+        }
+        .tab-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: white;
+            border-top: 1px solid #e5e5e5;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding-bottom: 20px;
+        }
+        .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            color: #999;
+        }
+        .tab-item.active {
+            color: #10b981;
+        }
+        .scroll-content {
+            height: calc(100% - 80px);
+            overflow-y: auto;
+            padding: 20px;
+            padding-top: 50px;
+        }
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 14px 24px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #374151;
+            border-radius: 12px;
+            padding: 12px 20px;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+        }
+        .voice-btn {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.4);
+        }
+        .voice-btn.recording {
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        .feature-tag {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .tag-core { background: #dcfce7; color: #166534; }
+        .tag-ai { background: #dbeafe; color: #1e40af; }
+        .tag-data { background: #fef3c7; color: #92400e; }
+        .tag-history { background: #f3e8ff; color: #7c3aed; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white py-12">
+        <div class="max-w-7xl mx-auto px-8">
+            <h1 class="text-4xl font-bold mb-4">健身助手小程序</h1>
+            <p class="text-xl opacity-90">功能清单与UI交互设计文档</p>
+            <div class="flex gap-4 mt-6">
+                <span class="bg-white/20 px-4 py-2 rounded-full text-sm">微信小程序</span>
+                <span class="bg-white/20 px-4 py-2 rounded-full text-sm">AI语音交互</span>
+                <span class="bg-white/20 px-4 py-2 rounded-full text-sm">智能分析</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-8 py-12">
+        <!-- 目录 -->
+        <div class="bg-white rounded-2xl p-6 mb-8 shadow-sm">
+            <h2 class="text-xl font-bold mb-4">📋 文档目录</h2>
+            <div class="grid grid-cols-4 gap-4">
+                <a href="#overview" class="p-4 bg-gray-50 rounded-xl hover:bg-emerald-50 transition">
+                    <div class="font-semibold text-emerald-600">项目概述</div>
+                    <div class="text-sm text-gray-500 mt-1">产品定位与目标</div>
+                </a>
+                <a href="#features" class="p-4 bg-gray-50 rounded-xl hover:bg-emerald-50 transition">
+                    <div class="font-semibold text-emerald-600">功能清单</div>
+                    <div class="text-sm text-gray-500 mt-1">详细功能模块</div>
+                </a>
+                <a href="#ui-design" class="p-4 bg-gray-50 rounded-xl hover:bg-emerald-50 transition">
+                    <div class="font-semibold text-emerald-600">UI界面设计</div>
+                    <div class="text-sm text-gray-500 mt-1">交互原型展示</div>
+                </a>
+                <a href="#tech" class="p-4 bg-gray-50 rounded-xl hover:bg-emerald-50 transition">
+                    <div class="font-semibold text-emerald-600">技术方案</div>
+                    <div class="text-sm text-gray-500 mt-1">实现建议</div>
+                </a>
+            </div>
+        </div>
+
+        <!-- 项目概述 -->
+        <section id="overview" class="mb-12">
+            <h2 class="text-2xl font-bold mb-6 flex items-center gap-2">
+                <span class="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center text-white text-sm">01</span>
+                项目概述
+            </h2>
+            <div class="grid grid-cols-2 gap-6">
+                <div class="bg-white rounded-2xl p-6 shadow-sm">
+                    <h3 class="font-bold text-lg mb-4">产品定位</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        面向健身爱好者的智能助手小程序，通过AI语音交互、图像识别和数据分析技术，提供训练记录、饮食管理和身体数据追踪的一站式解决方案。
+                    </p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 shadow-sm">
+                    <h3 class="font-bold text-lg mb-4">核心用户</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-3">
+                            <span class="w-2 h-2 bg-emerald-500 rounded-full"></span>
+                            <span class="text-gray-600">健身新手（需要指导和记录）</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="w-2 h-2 bg-emerald-500 rounded-full"></span>
+                            <span class="text-gray-600">进阶训练者（需要数据分析）</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="w-2 h-2 bg-emerald-500 rounded-full"></span>
+                            <span class="text-gray-600">减脂/增肌人群（需要饮食管理）</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 功能清单 -->
+        <section id="features" class="mb-12">
+            <h2 class="text-2xl font-bold mb-6 flex items-center gap-2">
+                <span class="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center text-white text-sm">02</span>
+                详细功能清单
+            </h2>
+
+            <!-- 模块一：训练记录 -->
+            <div class="bg-white rounded-2xl p-6 mb-6 shadow-sm">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center">
+                        <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-xl">模块一：训练记录</h3>
+                        <p class="text-gray-500 text-sm">Training Record</p>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">功能点</th>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">功能描述</th>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">交互方式</th>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">优先级</th>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">标签</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            <tr>
+                                <td class="px-4 py-4 font-medium">语音录入训练</td>
+                                <td class="px-4 py-4 text-gray-600">通过语音输入训练动作、重量、次数，如"刚才用6公斤哑铃做了10次坐姿弯举"</td>
+                                <td class="px-4 py-4 text-gray-600">长按语音按钮 → 说话 → 自动识别</td>
+                                <td class="px-4 py-4"><span class="text-red-500 font-semibold">P0</span></td>
+                                <td class="px-4 py-4"><span class="feature-tag tag-core">核心</span> <span class="feature-tag tag-ai">AI</span></td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-4 font-medium">AI教练反馈</td>
+                                <td class="px-4 py-4 text-gray-600">根据已完成的组数给出建议：休息后下一组、或结束此动作、或调整重量</td>
+                                <td class="px-4 py-4 text-gray-600">语音播报 + 文字卡片展示</td>
+                                <td class="px-4 py-4"><span class="text-red-500 font-semibold">P0</span></td>
+                                <td class="px-4 py-4"><span class="feature-tag tag-ai">AI</span></td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-4 font-medium">组间休息计时</td>
+                                <td class="px-4 py-4 text-gray-600">自动根据动作类型推荐休息时间（力量60-90s，增肌30-60s），可自定义</td>
+                                <td class="px-4 py-4 text-gray-600">自动启动倒计时，可暂停/重置</td>
+                                <td class="px-4 py-4"><span class="text-orange-500 font-semibold">P1</span></td>
+                                <td class="px-4 py-4"><span class="feature-tag tag-core">核心</span></td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-4 font-medium">训练计划</td>
+                                <td class="px-4 py-4 text-gray-600">创建/选择训练计划（如胸背日、腿日），按顺序执行动作</td>
+                                <td class="px-4 py-4 text-gray-600">列表选择 → 开始训练 → 逐组完成</td>
+                                <td class="px-4 py-4"><span class="text-orange-500 font-semibold">P1</span></td>
+                                <td class="px-4 py-4"><span class="feature-tag tag-core">核心</span></td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-4 font-medium">今日训练概览</td>
+                                <td class="px-4 py-4 text-gray-600">显示今日已完成动作、总组数、总容量（重量×次数）</td>
+                                <td class="px-4 py-4 text-gray-600">首页卡片展示</td>
+                                <td class="px-4 py-4"><span class="text-orange-500 font-semibold">P1</span></td>
+                                <td class="px-4 py-4"><span class="feature-tag tag-data">数据</span></td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-4 font-medium">训练历史</td>
+                                <td class="px-4 py-4 text-gray-600">查看历史训练记录，支持按日期、部位筛选</td>
+                                <td class="px-4 py-4 text-gray-600">日历视图 + 列表视图</td>
+                                <td class="px-4 py-4"><span class="text-orange-500 font-semibold">P1</span></td>
+                                <td class="px-4 py-4"><span class="feature-tag tag-history">历史</span></td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-4 font-medium">训练数据分析</td>
+                                <td class="px-4 py-4 text-gray-600">分析训练容量趋势、动作进步曲线、训练频率</td>
+                                <td class="px-4 py-4 text-gray-600">图表展示（周/月/年维度）</td>
+                                <td class="px-4 py-4"><span class="text-green-500 font-semibold">P2</span></td>
+                                <td class="px-4 py-4"><span class="feature-tag tag-data">数据</span> <span class="feature-tag tag-ai">AI</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 模块二：饮食记录 -->
+            <div class="bg-white rounded-2xl p-6 mb-6 shadow-sm">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center">
+                        <svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-xl">模块二：饮食记录</h3>
+                        <p class="text-gray-500 text-sm">Diet Tracking</p>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">功能点</th>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">功能描述</th>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">交互方式</th>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">优先级</th>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">标签</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            <tr>
+                                <td class="px-4 py-4 font-medium">拍照识别热量</td>
+                                <td class="px-4 py-4 text-gray-600">拍摄食物照片，AI识别食物种类并估算热量和营养成分</td>
+                                <td class="px-4 py-4 text-gray-600">拍照 → AI识别 → 确认/修改 → 保存</td>
+                                <td class="px-4 py-4"><span class="text-red-500 font-semibold">P0</span></td>
+                                <td class="px-4 py-4"><span class="feature-tag tag-core">核心</span> <span class="feature-tag tag-ai">AI</span></td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-4 font-medium">今日饮食列表</td>
+                                <td class="px-4 py-4 text-gray-600">展示今日已记录的所有食物及对应热量、营养</td>
+                                <td class="px-4 py-4 text-gray-600">时间轴列表展示</td>
+                                <td class="px-4 py-4"><span class="text-red-500 font-semibold">P0</span></td>
+                                <td class="px-4 py-4"><span class="feature-tag tag-core">核心</span></td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-4 font-medium">热量缺口计算</td>
+                                <td class="px-4 py-4 text-gray-600">根据基础代谢+运动消耗-摄入热量，计算当日热量缺口</td>
+                                <td class="px-4 py-4 text-gray-600">首页环形图展示</td>
+                                <td class="px-4 py-4"><span class="text-red-500 font-semibold">P0</span></td>
+                                <td class="px-4 py-4"><span class="feature-tag tag-data">数据</span></td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-4 font-medium">饮食目标设置</td>
+                                <td class="px-4 py-4 text-gray-600">设置每日热量目标、蛋白质/碳水/脂肪比例</td>
+                                <td class="px-4 py-4 text-gray-600">滑块/输入框设置</td>
+                                <td class="px-4 py-4"><span class="text-orange-500 font-semibold">P1</span></td>
+                                <td class="px-4 py-4"><span class="feature-tag tag-core">核心</span></td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-4 font-medium">营养摄入分析</td>
+                                <td class="px-4 py-4 text-gray-600">展示蛋白质、碳水、脂肪的摄入量和占比</td>
+                                <td class="px-4 py-4 text-gray-600">柱状图/饼图展示</td>
+                                <td class="px-4 py-4"><span class="text-orange-500 font-semibold">P1</span></td>
+                                <td class="px-4 py-4"><span class="feature-tag tag-data">数据</span></td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-4 font-medium">饮食历史</td>
+                                <td class="px-4 py-4 text-gray-600">查看过去一个月每天的进食热量和营养</td>
+                                <td class="px-4 py-4 text-gray-600">日历热力图 + 趋势图</td>
+                                <td class="px-4 py-4"><span class="text-orange-500 font-semibold">P1</span></td>
+                                <td class="px-4 py-4"><span class="feature-tag tag-history">历史</span></td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-4 font-medium">常用食物库</td>
+                                <td class="px-4 py-4 text-gray-600">保存常用食物，快速添加</td>
+                                <td class="px-4 py-4 text-gray-600">收藏列表 → 一键添加</td>
+                                <td class="px-4 py-4"><span class="text-green-500 font-semibold">P2</span></td>
+                                <td class="px-4 py-4"><span class="feature-tag tag-core">核心</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 模块三：身体数据 -->
+            <div class="bg-white rounded-2xl p-6 mb-6 shadow-sm">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
+                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-xl">模块三：身体数据</h3>
+                        <p class="text-gray-500 text-sm">Body Data</p>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">功能点</th>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">功能描述</th>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">交互方式</th>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">优先级</th>
+                                <th class="px-4 py-3 text-left text-sm font-semibold text-gray-600">标签</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            <tr>
+                                <td class="px-4 py-4 font-medium">体测报告上传</td>
+                                <td class="px-4 py-4 text-gray-600">上传体测报告图片（健身房InBody报告等），OCR提取关键数据</td>
+                                <td class="px-4 py-4 text-gray-600">拍照/相册选择 → OCR识别 → 确认保存</td>
+                                <td class="px-4 py-4"><span class="text-red-500 font-semibold">P0</span></td>
+                                <td class="px-4 py-4"><span class="feature-tag tag-core">核心</span> <span class="feature-tag tag-ai">AI</span></td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-4 font-medium">体测数据记录</td>
+                                <td class="px-4 py-4 text-gray-600">手动录入体重、体脂率、肌肉量、BMI等数据</td>
+                                <td class="px-4 py-4 text-gray-600">表单输入 → 保存</td>
+                                <td class="px-4 py-4"><span class="text-red-500 font-semibold">P0</span></td>
+                                <td class="px-4 py-4"><span class="feature-tag tag-core">核心</span></td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-4 font-medium">身体数据趋势</td>
+                                <td class="px-4 py-4 text-gray-600">展示体重、体脂率等指标的变化趋势图</td>
+                                <td class="px-4 py-4 text-gray-600">折线图（周/月/年维度）</td>
+                                <td class="px-4 py-4"><span class="text-orange-500 font-semibold">P1</span></td>
+                                <td class="px-4 py-4"><span class="feature-tag tag-data">数据</span></td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-4 font-medium">AI训练建议</td>
+                                <td class="px-4 py-4 text-gray-600">根据体测数据变化分析，给出训练建议（如增肌期、减脂期调整）</td>
+                                <td class="px-4 py-4 text-gray-600">文字卡片 + 语音播报</td>
+                                <td class="px-4 py-4"><span class="text-orange-500 font-semibold">P1</span></td>
+                                <td class="px-4 py-4"><span class="feature-tag tag-ai">AI</span></td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-4 font-medium">身体对比照</td>
+                                <td class="px-4 py-4 text-gray-600">上传身体照片，记录身材变化</td>
+                                <td class="px-4 py-4 text-gray-600">拍照 → 选择角度（正面/侧面/背面）→ 保存</td>
+                                <td class="px-4 py-4"><span class="text-green-500 font-semibold">P2</span></td>
+                                <td class="px-4 py-4"><span class="feature-tag tag-history">历史</span></td>
+                            </tr>
+                            <tr>
+                                <td class="px-4 py-4 font-medium">体测报告库</td>
+                                <td class="px-4 py-4 text-gray-600">查看所有历史体测报告，支持对比分析</td>
+                                <td class="px-4 py-4 text-gray-600">列表展示 → 详情查看</td>
+                                <td class="px-4 py-4"><span class="text-green-500 font-semibold">P2</span></td>
+                                <td class="px-4 py-4"><span class="feature-tag tag-history">历史</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 通用功能 -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center">
+                        <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-xl">通用功能</h3>
+                        <p class="text-gray-500 text-sm">General Features</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-4">
+                    <div class="p-4 bg-gray-50 rounded-xl">
+                        <div class="font-semibold mb-2">用户资料</div>
+                        <div class="text-sm text-gray-600">设置身高、性别、年龄、健身目标等基础信息</div>
+                    </div>
+                    <div class="p-4 bg-gray-50 rounded-xl">
+                        <div class="font-semibold mb-2">数据同步</div>
+                        <div class="text-sm text-gray-600">云端备份，多设备同步</div>
+                    </div>
+                    <div class="p-4 bg-gray-50 rounded-xl">
+                        <div class="font-semibold mb-2">消息通知</div>
+                        <div class="text-sm text-gray-600">训练提醒、饮食记录提醒、目标达成通知</div>
+                    </div>
+                    <div class="p-4 bg-gray-50 rounded-xl">
+                        <div class="font-semibold mb-2">分享功能</div>
+                        <div class="text-sm text-gray-600">分享训练成就、饮食记录到朋友圈</div>
+                    </div>
+                    <div class="p-4 bg-gray-50 rounded-xl">
+                        <div class="font-semibold mb-2">深色模式</div>
+                        <div class="text-sm text-gray-600">支持深色主题，保护眼睛</div>
+                    </div>
+                    <div class="p-4 bg-gray-50 rounded-xl">
+                        <div class="font-semibold mb-2">隐私设置</div>
+                        <div class="text-sm text-gray-600">数据可见性控制、账号安全</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- UI界面设计 -->
+        <section id="ui-design" class="mb-12">
+            <h2 class="text-2xl font-bold mb-6 flex items-center gap-2">
+                <span class="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center text-white text-sm">03</span>
+                UI界面设计初稿
+            </h2>
+
+            <!-- 首页概览 -->
+            <div class="mb-8">
+                <h3 class="font-bold text-lg mb-4 flex items-center gap-2">
+                    <span class="w-6 h-6 bg-emerald-500 rounded flex items-center justify-center text-white text-xs">1</span>
+                    首页 - 今日概览
+                </h3>
+                <div class="flex gap-8 flex-wrap">
+                    <!-- 手机原型 -->
+                    <div class="phone-frame">
+                        <div class="phone-notch"></div>
+                        <div class="scroll-content">
+                            <!-- 头部 -->
+                            <div class="flex justify-between items-center mb-6">
+                                <div>
+                                    <div class="text-gray-500 text-sm">早上好，</div>
+                                    <div class="font-bold text-lg">健身达人 💪</div>
+                                </div>
+                                <div class="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <!-- 热量环形图 -->
+                            <div class="card text-center">
+                                <div class="text-sm text-gray-500 mb-2">今日热量缺口</div>
+                                <div class="relative w-40 h-40 mx-auto">
+                                    <svg class="w-full h-full progress-ring">
+                                        <circle cx="80" cy="80" r="70" stroke="#e5e7eb" stroke-width="12" fill="none"/>
+                                        <circle cx="80" cy="80" r="70" stroke="#10b981" stroke-width="12" fill="none" stroke-dasharray="440" stroke-dashoffset="110" stroke-linecap="round"/>
+                                    </svg>
+                                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                        <div class="text-3xl font-bold text-emerald-600">380</div>
+                                        <div class="text-xs text-gray-500">kcal</div>
+                                    </div>
+                                </div>
+                                <div class="flex justify-center gap-6 mt-4 text-sm">
+                                    <div class="text-center">
+                                        <div class="text-orange-500 font-semibold">1,850</div>
+                                        <div class="text-gray-400 text-xs">摄入</div>
+                                    </div>
+                                    <div class="text-center">
+                                        <div class="text-blue-500 font-semibold">2,230</div>
+                                        <div class="text-gray-400 text-xs">消耗</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 今日训练 -->
+                            <div class="card">
+                                <div class="flex justify-between items-center mb-3">
+                                    <div class="font-semibold">今日训练</div>
+                                    <span class="text-emerald-600 text-sm">进行中</span>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <div class="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center">
+                                        <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                                        </svg>
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="font-medium">胸肌训练日</div>
+                                        <div class="text-sm text-gray-500">已完成 3/6 个动作</div>
+                                    </div>
+                                    <button class="btn-primary text-sm py-2 px-4">继续</button>
+                                </div>
+                            </div>
+
+                            <!-- 今日饮食 -->
+                            <div class="card">
+                                <div class="flex justify-between items-center mb-3">
+                                    <div class="font-semibold">今日饮食</div>
+                                    <span class="text-gray-400 text-sm">3 餐</span>
+                                </div>
+                                <div class="space-y-2">
+                                    <div class="flex justify-between text-sm">
+                                        <span class="text-gray-600">早餐</span>
+                                        <span class="font-medium">520 kcal</span>
+                                    </div>
+                                    <div class="flex justify-between text-sm">
+                                        <span class="text-gray-600">午餐</span>
+                                        <span class="font-medium">680 kcal</span>
+                                    </div>
+                                    <div class="flex justify-between text-sm">
+                                        <span class="text-gray-600">晚餐</span>
+                                        <span class="font-medium">650 kcal</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 快速记录 -->
+                            <div class="card bg-gradient-to-r from-emerald-500 to-teal-500 text-white">
+                                <div class="font-semibold mb-3">快速记录</div>
+                                <div class="flex gap-3">
+                                    <button class="flex-1 bg-white/20 rounded-xl py-3 text-sm font-medium">
+                                        🎤 语音记训练
+                                    </button>
+                                    <button class="flex-1 bg-white/20 rounded-xl py-3 text-sm font-medium">
+                                        📷 拍照记饮食
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tab-bar">
+                            <div class="tab-item active">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                                </svg>
+                                <span>首页</span>
+                            </div>
+                            <div class="tab-item">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                                </svg>
+                                <span>训练</span>
+                            </div>
+                            <div class="tab-item">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                                </svg>
+                                <span>饮食</span>
+                            </div>
+                            <div class="tab-item">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                                </svg>
+                                <span>数据</span>
+                            </div>
+                            <div class="tab-item">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                </svg>
+                                <span>我的</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 说明 -->
+                    <div class="flex-1 min-w-[300px]">
+                        <div class="bg-white rounded-xl p-6 shadow-sm">
+                            <h4 class="font-semibold mb-4">界面说明</h4>
+                            <div class="space-y-3 text-sm">
+                                <div class="flex gap-3">
+                                    <span class="w-6 h-6 bg-emerald-100 rounded flex items-center justify-center text-emerald-600 text-xs flex-shrink-0">1</span>
+                                    <span class="text-gray-600">顶部显示用户问候语和头像入口</span>
+                                </div>
+                                <div class="flex gap-3">
+                                    <span class="w-6 h-6 bg-emerald-100 rounded flex items-center justify-center text-emerald-600 text-xs flex-shrink-0">2</span>
+                                    <span class="text-gray-600">热量环形图展示今日热量缺口，点击可查看详情</span>
+                                </div>
+                                <div class="flex gap-3">
+                                    <span class="w-6 h-6 bg-emerald-100 rounded flex items-center justify-center text-emerald-600 text-xs flex-shrink-0">3</span>
+                                    <span class="text-gray-600">训练卡片显示当前训练进度，可快速继续</span>
+                                </div>
+                                <div class="flex gap-3">
+                                    <span class="w-6 h-6 bg-emerald-100 rounded flex items-center justify-center text-emerald-600 text-xs flex-shrink-0">4</span>
+                                    <span class="text-gray-600">饮食卡片展示今日已记录的三餐热量</span>
+                                </div>
+                                <div class="flex gap-3">
+                                    <span class="w-6 h-6 bg-emerald-100 rounded flex items-center justify-center text-emerald-600 text-xs flex-shrink-0">5</span>
+                                    <span class="text-gray-600">底部快速记录区提供语音和拍照入口</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 语音记录训练 -->
+            <div class="mb-8">
+                <h3 class="font-bold text-lg mb-4 flex items-center gap-2">
+                    <span class="w-6 h-6 bg-emerald-500 rounded flex items-center justify-center text-white text-xs">2</span>
+                    语音记录训练
+                </h3>
+                <div class="flex gap-8 flex-wrap">
+                    <div class="phone-frame">
+                        <div class="phone-notch"></div>
+                        <div class="scroll-content">
+                            <div class="flex items-center gap-2 mb-6">
+                                <button class="w-8 h-8 flex items-center justify-center">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                                    </svg>
+                                </button>
+                                <span class="font-semibold">语音记录</span>
+                            </div>
+
+                            <!-- 当前动作 -->
+                            <div class="card mb-6">
+                                <div class="text-sm text-gray-500 mb-1">当前动作</div>
+                                <div class="font-bold text-xl">坐姿弯举</div>
+                                <div class="text-emerald-600 mt-1">已完成 2 组</div>
+                            </div>
+
+                            <!-- 已完成组 -->
+                            <div class="card mb-6">
+                                <div class="text-sm text-gray-500 mb-3">已完成组</div>
+                                <div class="space-y-2">
+                                    <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                                        <span class="font-medium">第 1 组</span>
+                                        <span class="text-gray-600">6kg × 12次</span>
+                                    </div>
+                                    <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                                        <span class="font-medium">第 2 组</span>
+                                        <span class="text-gray-600">6kg × 10次</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 语音按钮 -->
+                            <div class="text-center py-8">
+                                <div class="voice-btn recording mx-auto mb-4">
+                                    <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/>
+                                    </svg>
+                                </div>
+                                <div class="text-gray-500">按住说话</div>
+                                <div class="text-sm text-gray-400 mt-1">例如："刚才用6公斤做了10次"</div>
+                            </div>
+
+                            <!-- AI建议卡片 -->
+                            <div class="card bg-gradient-to-r from-blue-500 to-indigo-500 text-white">
+                                <div class="flex items-start gap-3">
+                                    <div class="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center flex-shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <div class="font-semibold mb-1">教练建议</div>
+                                        <div class="text-sm opacity-90">很好！第二组完成。建议休息60秒后进行第三组，可以尝试增加到7公斤。</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex-1 min-w-[300px]">
+                        <div class="bg-white rounded-xl p-6 shadow-sm">
+                            <h4 class="font-semibold mb-4">交互流程</h4>
+                            <div class="space-y-4">
+                                <div class="flex gap-3">
+                                    <div class="w-8 h-8 bg-emerald-500 rounded-full flex items-center justify-center text-white text-sm flex-shrink-0">1</div>
+                                    <div>
+                                        <div class="font-medium">长按语音按钮</div>
+                                        <div class="text-sm text-gray-500">按住底部语音按钮开始录音</div>
+                                    </div>
+                                </div>
+                                <div class="flex gap-3">
+                                    <div class="w-8 h-8 bg-emerald-500 rounded-full flex items-center justify-center text-white text-sm flex-shrink-0">2</div>
+                                    <div>
+                                        <div class="font-medium">语音输入</div>
+                                        <div class="text-sm text-gray-500">说出训练内容，如"刚才用6公斤哑铃做了10次坐姿弯举"</div>
+                                    </div>
+                                </div>
+                                <div class="flex gap-3">
+                                    <div class="w-8 h-8 bg-emerald-500 rounded-full flex items-center justify-center text-white text-sm flex-shrink-0">3</div>
+                                    <div>
+                                        <div class="font-medium">AI识别与反馈</div>
+                                        <div class="text-sm text-gray-500">系统自动识别动作、重量、次数，AI教练给出建议</div>
+                                    </div>
+                                </div>
+                                <div class="flex gap-3">
+                                    <div class="w-8 h-8 bg-emerald-500 rounded-full flex items-center justify-center text-white text-sm flex-shrink-0">4</div>
+                                    <div>
+                                        <div class="font-medium">确认或修改</div>
+                                        <div class="text-sm text-gray-500">用户确认数据正确，或手动修改后保存</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 饮食记录 -->
+            <div class="mb-8">
+                <h3 class="font-bold text-lg mb-4 flex items-center gap-2">
+                    <span class="w-6 h-6 bg-emerald-500 rounded flex items-center justify-center text-white text-xs">3</span>
+                    饮食记录
+                </h3>
+                <div class="flex gap-8 flex-wrap">
+                    <div class="phone-frame">
+                        <div class="phone-notch"></div>
+                        <div class="scroll-content">
+                            <div class="flex justify-between items-center mb-6">
+                                <span class="font-semibold text-lg">饮食记录</span>
+                                <button class="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <!-- 今日摄入概览 -->
+                            <div class="card">
+                                <div class="flex justify-between items-center mb-4">
+                                    <div class="text-sm text-gray-500">今日摄入</div>
+                                    <div class="text-sm text-emerald-600">目标 2,200</div>
+                                </div>
+                                <div class="flex items-end gap-2 mb-4">
+                                    <span class="text-3xl font-bold">1,850</span>
+                                    <span class="text-gray-500 mb-1">/ 2,200 kcal</span>
+                                </div>
+                                <div class="flex gap-4">
+                                    <div class="flex-1">
+                                        <div class="flex justify-between text-xs mb-1">
+                                            <span class="text-gray-500">蛋白质</span>
+                                            <span class="font-medium">85g</span>
+                                        </div>
+                                        <div class="h-2 bg-gray-100 rounded-full overflow-hidden">
+                                            <div class="h-full bg-blue-500 rounded-full" style="width: 70%"></div>
+                                        </div>
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="flex justify-between text-xs mb-1">
+                                            <span class="text-gray-500">碳水</span>
+                                            <span class="font-medium">180g</span>
+                                        </div>
+                                        <div class="h-2 bg-gray-100 rounded-full overflow-hidden">
+                                            <div class="h-full bg-yellow-500 rounded-full" style="width: 60%"></div>
+                                        </div>
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="flex justify-between text-xs mb-1">
+                                            <span class="text-gray-500">脂肪</span>
+                                            <span class="font-medium">55g</span>
+                                        </div>
+                                        <div class="h-2 bg-gray-100 rounded-full overflow-hidden">
+                                            <div class="h-full bg-red-500 rounded-full" style="width: 55%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 今日饮食列表 -->
+                            <div class="card">
+                                <div class="font-semibold mb-4">今日饮食</div>
+                                <div class="space-y-4">
+                                    <div class="flex gap-3">
+                                        <div class="w-16 h-16 bg-gray-100 rounded-xl flex items-center justify-center">
+                                            <span class="text-2xl">🍳</span>
+                                        </div>
+                                        <div class="flex-1">
+                                            <div class="flex justify-between">
+                                                <span class="font-medium">早餐</span>
+                                                <span class="text-gray-600">520 kcal</span>
+                                            </div>
+                                            <div class="text-sm text-gray-500">燕麦粥、鸡蛋、牛奶</div>
+                                            <div class="text-xs text-gray-400">08:30</div>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-3">
+                                        <div class="w-16 h-16 bg-gray-100 rounded-xl flex items-center justify-center">
+                                            <span class="text-2xl">🍱</span>
+                                        </div>
+                                        <div class="flex-1">
+                                            <div class="flex justify-between">
+                                                <span class="font-medium">午餐</span>
+                                                <span class="text-gray-600">680 kcal</span>
+                                            </div>
+                                            <div class="text-sm text-gray-500">鸡胸肉、米饭、西兰花</div>
+                                            <div class="text-xs text-gray-400">12:15</div>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-3">
+                                        <div class="w-16 h-16 bg-gray-100 rounded-xl flex items-center justify-center">
+                                            <span class="text-2xl">🥗</span>
+                                        </div>
+                                        <div class="flex-1">
+                                            <div class="flex justify-between">
+                                                <span class="font-medium">晚餐</span>
+                                                <span class="text-gray-600">650 kcal</span>
+                                            </div>
+                                            <div class="text-sm text-gray-500">三文鱼、沙拉、红薯</div>
+                                            <div class="text-xs text-gray-400">18:45</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 添加按钮 -->
+                            <button class="w-full btn-primary flex items-center justify-center gap-2">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                                </svg>
+                                记录饮食
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex-1 min-w-[300px]">
+                        <div class="bg-white rounded-xl p-6 shadow-sm mb-4">
+                            <h4 class="font-semibold mb-4">拍照识别流程</h4>
+                            <div class="space-y-3 text-sm">
+                                <div class="flex gap-3">
+                                    <span class="w-6 h-6 bg-emerald-100 rounded flex items-center justify-center text-emerald-600 text-xs flex-shrink-0">1</span>
+                                    <span class="text-gray-600">点击右上角相机按钮或"记录饮食"</span>
+                                </div>
+                                <div class="flex gap-3">
+                                    <span class="w-6 h-6 bg-emerald-100 rounded flex items-center justify-center text-emerald-600 text-xs flex-shrink-0">2</span>
+                                    <span class="text-gray-600">拍摄食物照片</span>
+                                </div>
+                                <div class="flex gap-3">
+                                    <span class="w-6 h-6 bg-emerald-100 rounded flex items-center justify-center text-emerald-600 text-xs flex-shrink-0">3</span>
+                                    <span class="text-gray-600">AI识别食物种类和分量</span>
+                                </div>
+                                <div class="flex gap-3">
+                                    <span class="w-6 h-6 bg-emerald-100 rounded flex items-center justify-center text-emerald-600 text-xs flex-shrink-0">4</span>
+                                    <span class="text-gray-600">显示估算热量和营养成分</span>
+                                </div>
+                                <div class="flex gap-3">
+                                    <span class="w-6 h-6 bg-emerald-100 rounded flex items-center justify-center text-emerald-600 text-xs flex-shrink-0">5</span>
+                                    <span class="text-gray-600">用户确认或修改后保存</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl p-6 shadow-sm">
+                            <h4 class="font-semibold mb-4">热量计算逻辑</h4>
+                            <div class="space-y-2 text-sm text-gray-600">
+                                <div class="p-3 bg-gray-50 rounded-lg">
+                                    <div class="font-medium text-gray-800">基础代谢 (BMR)</div>
+                                    <div>根据性别、年龄、身高、体重计算</div>
+                                </div>
+                                <div class="p-3 bg-gray-50 rounded-lg">
+                                    <div class="font-medium text-gray-800">运动消耗</div>
+                                    <div>训练记录中的运动消耗 + 日常活动</div>
+                                </div>
+                                <div class="p-3 bg-gray-50 rounded-lg">
+                                    <div class="font-medium text-gray-800">热量缺口</div>
+                                    <div>消耗 - 摄入 = 当日热量缺口</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 身体数据 -->
+            <div class="mb-8">
+                <h3 class="font-bold text-lg mb-4 flex items-center gap-2">
+                    <span class="w-6 h-6 bg-emerald-500 rounded flex items-center justify-center text-white text-xs">4</span>
+                    身体数据
+                </h3>
+                <div class="flex gap-8 flex-wrap">
+                    <div class="phone-frame">
+                        <div class="phone-notch"></div>
+                        <div class="scroll-content">
+                            <div class="flex justify-between items-center mb-6">
+                                <span class="font-semibold text-lg">身体数据</span>
+                                <button class="text-emerald-600 text-sm">上传报告</button>
+                            </div>
+
+                            <!-- 最新数据 -->
+                            <div class="card">
+                                <div class="flex justify-between items-center mb-4">
+                                    <div class="font-semibold">最新数据</div>
+                                    <div class="text-sm text-gray-400">2024-01-15</div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="p-4 bg-gray-50 rounded-xl text-center">
+                                        <div class="text-2xl font-bold">72.5</div>
+                                        <div class="text-sm text-gray-500">体重 kg</div>
+                                        <div class="text-xs text-emerald-600 mt-1">↓ 0.5kg</div>
+                                    </div>
+                                    <div class="p-4 bg-gray-50 rounded-xl text-center">
+                                        <div class="text-2xl font-bold">18.2</div>
+                                        <div class="text-sm text-gray-500">体脂 %</div>
+                                        <div class="text-xs text-emerald-600 mt-1">↓ 0.3%</div>
+                                    </div>
+                                    <div class="p-4 bg-gray-50 rounded-xl text-center">
+                                        <div class="text-2xl font-bold">34.5</div>
+                                        <div class="text-sm text-gray-500">肌肉 kg</div>
+                                        <div class="text-xs text-emerald-600 mt-1">↑ 0.2kg</div>
+                                    </div>
+                                    <div class="p-4 bg-gray-50 rounded-xl text-center">
+                                        <div class="text-2xl font-bold">22.8</div>
+                                        <div class="text-sm text-gray-500">BMI</div>
+                                        <div class="text-xs text-gray-400 mt-1">-</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 趋势图 -->
+                            <div class="card">
+                                <div class="font-semibold mb-4">体重趋势</div>
+                                <div class="h-40 flex items-end justify-between gap-2">
+                                    <div class="flex-1 flex flex-col items-center gap-1">
+                                        <div class="w-full bg-emerald-200 rounded-t" style="height: 70%"></div>
+                                        <span class="text-xs text-gray-400">1/9</span>
+                                    </div>
+                                    <div class="flex-1 flex flex-col items-center gap-1">
+                                        <div class="w-full bg-emerald-200 rounded-t" style="height: 68%"></div>
+                                        <span class="text-xs text-gray-400">1/10</span>
+                                    </div>
+                                    <div class="flex-1 flex flex-col items-center gap-1">
+                                        <div class="w-full bg-emerald-200 rounded-t" style="height: 69%"></div>
+                                        <span class="text-xs text-gray-400">1/11</span>
+                                    </div>
+                                    <div class="flex-1 flex flex-col items-center gap-1">
+                                        <div class="w-full bg-emerald-300 rounded-t" style="height: 67%"></div>
+                                        <span class="text-xs text-gray-400">1/12</span>
+                                    </div>
+                                    <div class="flex-1 flex flex-col items-center gap-1">
+                                        <div class="w-full bg-emerald-400 rounded-t" style="height: 66%"></div>
+                                        <span class="text-xs text-gray-400">1/13</span>
+                                    </div>
+                                    <div class="flex-1 flex flex-col items-center gap-1">
+                                        <div class="w-full bg-emerald-500 rounded-t" style="height: 65%"></div>
+                                        <span class="text-xs text-gray-400">1/14</span>
+                                    </div>
+                                    <div class="flex-1 flex flex-col items-center gap-1">
+                                        <div class="w-full bg-emerald-600 rounded-t" style="height: 64%"></div>
+                                        <span class="text-xs text-gray-400">1/15</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- AI建议 -->
+                            <div class="card bg-gradient-to-r from-purple-500 to-pink-500 text-white">
+                                <div class="flex items-start gap-3">
+                                    <div class="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center flex-shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <div class="font-semibold mb-1">训练建议</div>
+                                        <div class="text-sm opacity-90">过去一周体重下降0.5kg，体脂率下降0.3%，肌肉量增长0.2kg。建议继续保持当前训练和饮食计划，适当增加蛋白质摄入。</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 历史报告 -->
+                            <div class="card">
+                                <div class="font-semibold mb-4">体测报告</div>
+                                <div class="space-y-3">
+                                    <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                                        <div>
+                                            <div class="font-medium">InBody体测报告</div>
+                                            <div class="text-sm text-gray-500">2024-01-15</div>
+                                        </div>
+                                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                        </svg>
+                                    </div>
+                                    <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                                        <div>
+                                            <div class="font-medium">InBody体测报告</div>
+                                            <div class="text-sm text-gray-500">2024-01-08</div>
+                                        </div>
+                                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                        </svg>
+                                    </div>
+                                    <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                                        <div>
+                                            <div class="font-medium">InBody体测报告</div>
+                                            <div class="text-sm text-gray-500">2024-01-01</div>
+                                        </div>
+                                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex-1 min-w-[300px]">
+                        <div class="bg-white rounded-xl p-6 shadow-sm mb-4">
+                            <h4 class="font-semibold mb-4">体测报告上传流程</h4>
+                            <div class="space-y-3 text-sm">
+                                <div class="flex gap-3">
+                                    <span class="w-6 h-6 bg-emerald-100 rounded flex items-center justify-center text-emerald-600 text-xs flex-shrink-0">1</span>
+                                    <span class="text-gray-600">点击"上传报告"按钮</span>
+                                </div>
+                                <div class="flex gap-3">
+                                    <span class="w-6 h-6 bg-emerald-100 rounded flex items-center justify-center text-emerald-600 text-xs flex-shrink-0">2</span>
+                                    <span class="text-gray-600">选择拍照或从相册选择</span>
+                                </div>
+                                <div class="flex gap-3">
+                                    <span class="w-6 h-6 bg-emerald-100 rounded flex items-center justify-center text-emerald-600 text-xs flex-shrink-0">3</span>
+                                    <span class="text-gray-600">OCR识别报告中的关键数据</span>
+                                </div>
+                                <div class="flex gap-3">
+                                    <span class="w-6 h-6 bg-emerald-100 rounded flex items-center justify-center text-emerald-600 text-xs flex-shrink-0">4</span>
+                                    <span class="text-gray-600">用户确认识别结果</span>
+                                </div>
+                                <div class="flex gap-3">
+                                    <span class="w-6 h-6 bg-emerald-100 rounded flex items-center justify-center text-emerald-600 text-xs flex-shrink-0">5</span>
+                                    <span class="text-gray-600">保存数据并生成趋势分析</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl p-6 shadow-sm">
+                            <h4 class="font-semibold mb-4">AI分析维度</h4>
+                            <div class="space-y-2 text-sm text-gray-600">
+                                <div class="p-3 bg-gray-50 rounded-lg">
+                                    <div class="font-medium text-gray-800">趋势分析</div>
+                                    <div>体重、体脂率、肌肉量变化趋势</div>
+                                </div>
+                                <div class="p-3 bg-gray-50 rounded-lg">
+                                    <div class="font-medium text-gray-800">阶段判断</div>
+                                    <div>判断当前处于增肌期/减脂期/维持期</div>
+                                </div>
+                                <div class="p-3 bg-gray-50 rounded-lg">
+                                    <div class="font-medium text-gray-800">调整建议</div>
+                                    <div>给出训练和饮食调整建议</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 技术方案 -->
+        <section id="tech" class="mb-12">
+            <h2 class="text-2xl font-bold mb-6 flex items-center gap-2">
+                <span class="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center text-white text-sm">04</span>
+                技术实现建议
+            </h2>
+
+            <div class="grid grid-cols-2 gap-6">
+                <div class="bg-white rounded-2xl p-6 shadow-sm">
+                    <h3 class="font-bold text-lg mb-4">前端技术栈</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-3">
+                            <span class="w-2 h-2 bg-emerald-500 rounded-full"></span>
+                            <span class="text-gray-600">微信小程序原生框架</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="w-2 h-2 bg-emerald-500 rounded-full"></span>
+                            <span class="text-gray-600">Vant Weapp UI组件库</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="w-2 h-2 bg-emerald-500 rounded-full"></span>
+                            <span class="text-gray-600">ECharts/ucharts 图表库</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="w-2 h-2 bg-emerald-500 rounded-full"></span>
+                            <span class="text-gray-600">微信同声传译插件（语音）</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 shadow-sm">
+                    <h3 class="font-bold text-lg mb-4">后端技术栈</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-3">
+                            <span class="w-2 h-2 bg-blue-500 rounded-full"></span>
+                            <span class="text-gray-600">云开发（云函数 + 云数据库）</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="w-2 h-2 bg-blue-500 rounded-full"></span>
+                            <span class="text-gray-600">腾讯云AI接口（图像识别）</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="w-2 h-2 bg-blue-500 rounded-full"></span>
+                            <span class="text-gray-600">百度AI/OCR（文字识别）</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="w-2 h-2 bg-blue-500 rounded-full"></span>
+                            <span class="text-gray-600">OpenAI/文心一言（AI建议）</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 shadow-sm">
+                    <h3 class="font-bold text-lg mb-4">AI能力需求</h3>
+                    <div class="space-y-3">
+                        <div class="p-3 bg-gray-50 rounded-lg">
+                            <div class="font-medium">语音识别</div>
+                            <div class="text-sm text-gray-500">微信同声传译插件 → 提取动作、重量、次数</div>
+                        </div>
+                        <div class="p-3 bg-gray-50 rounded-lg">
+                            <div class="font-medium">图像识别</div>
+                            <div class="text-sm text-gray-500">腾讯云AI → 识别食物种类和分量</div>
+                        </div>
+                        <div class="p-3 bg-gray-50 rounded-lg">
+                            <div class="font-medium">OCR识别</div>
+                            <div class="text-sm text-gray-500">百度AI → 提取体测报告数据</div>
+                        </div>
+                        <div class="p-3 bg-gray-50 rounded-lg">
+                            <div class="font-medium">自然语言处理</div>
+                            <div class="text-sm text-gray-500">大语言模型 → 生成教练建议</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 shadow-sm">
+                    <h3 class="font-bold text-lg mb-4">数据存储</h3>
+                    <div class="space-y-3">
+                        <div class="p-3 bg-gray-50 rounded-lg">
+                            <div class="font-medium">用户数据</div>
+                            <div class="text-sm text-gray-500">用户信息、身体基础数据</div>
+                        </div>
+                        <div class="p-3 bg-gray-50 rounded-lg">
+                            <div class="font-medium">训练记录</div>
+                            <div class="text-sm text-gray-500">每次训练的组数、重量、次数</div>
+                        </div>
+                        <div class="p-3 bg-gray-50 rounded-lg">
+                            <div class="font-medium">饮食记录</div>
+                            <div class="text-sm text-gray-500">食物、热量、营养成分</div>
+                        </div>
+                        <div class="p-3 bg-gray-50 rounded-lg">
+                            <div class="font-medium">体测数据</div>
+                            <div class="text-sm text-gray-500">体重、体脂率、肌肉量等</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 开发排期 -->
+        <section class="mb-12">
+            <h2 class="text-2xl font-bold mb-6 flex items-center gap-2">
+                <span class="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center text-white text-sm">05</span>
+                开发排期建议
+            </h2>
+
+            <div class="bg-white rounded-2xl p-6 shadow-sm">
+                <div class="relative">
+                    <div class="absolute left-4 top-0 bottom-0 w-0.5 bg-gray-200"></div>
+                    <div class="space-y-8">
+                        <div class="relative pl-12">
+                            <div class="absolute left-2 top-1 w-4 h-4 bg-red-500 rounded-full border-4 border-white shadow"></div>
+                            <div class="font-semibold text-lg">第一阶段：MVP版本（4-6周）</div>
+                            <div class="text-gray-600 mt-2">核心功能开发</div>
+                            <div class="flex flex-wrap gap-2 mt-3">
+                                <span class="px-3 py-1 bg-red-100 text-red-700 rounded-full text-sm">语音记录训练</span>
+                                <span class="px-3 py-1 bg-red-100 text-red-700 rounded-full text-sm">拍照识别饮食</span>
+                                <span class="px-3 py-1 bg-red-100 text-red-700 rounded-full text-sm">基础数据记录</span>
+                                <span class="px-3 py-1 bg-red-100 text-red-700 rounded-full text-sm">今日概览</span>
+                            </div>
+                        </div>
+                        <div class="relative pl-12">
+                            <div class="absolute left-2 top-1 w-4 h-4 bg-orange-500 rounded-full border-4 border-white shadow"></div>
+                            <div class="font-semibold text-lg">第二阶段：功能完善（3-4周）</div>
+                            <div class="text-gray-600 mt-2">增强功能开发</div>
+                            <div class="flex flex-wrap gap-2 mt-3">
+                                <span class="px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-sm">训练计划</span>
+                                <span class="px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-sm">历史记录</span>
+                                <span class="px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-sm">数据分析图表</span>
+                                <span class="px-3 py-1 bg-orange-100 text-orange-700 rounded-full text-sm">体测报告上传</span>
+                            </div>
+                        </div>
+                        <div class="relative pl-12">
+                            <div class="absolute left-2 top-1 w-4 h-4 bg-green-500 rounded-full border-4 border-white shadow"></div>
+                            <div class="font-semibold text-lg">第三阶段：AI增强（2-3周）</div>
+                            <div class="text-gray-600 mt-2">智能化功能</div>
+                            <div class="flex flex-wrap gap-2 mt-3">
+                                <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm">AI教练建议</span>
+                                <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm">智能分析报告</span>
+                                <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm">个性化推荐</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <div class="bg-gray-900 text-white py-8">
+        <div class="max-w-7xl mx-auto px-8 text-center">
+            <p class="text-gray-400">健身助手小程序 - 功能清单与UI设计文档</p>
+            <p class="text-gray-500 text-sm mt-2">版本 1.0 | 2024年1月</p>
+        </div>
+    </div>
+</body>
+</html>
